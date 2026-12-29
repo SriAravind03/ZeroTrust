@@ -2,7 +2,7 @@
 
 An educational Flask-based Zero Trust security platform demonstrating risk-aware access control, multi-factor authentication (TOTP), device/session monitoring, policy checks, threat-intelligence examples, protected internal applications, and IoT device management.
 
-> **Status:** This package is prepared from the supplied `Zero_TRUST_v2_RealWorld.zip` source. Python syntax and package structure were checked, but a full live run could not be verified in this environment. Treat it as a student/demo project, not a production security product.
+This is a local teaching application. Self-registration creates standard users. The admin console requires an existing administrator. Use fictional accounts on a dedicated demo database.
 
 ## Features represented in the code
 
@@ -73,7 +73,9 @@ The application creates its SQLite tables when `app.py` is imported. To add samp
 python seed_data.py
 ```
 
-**Warning:** `seed_data.py` clears several tables before inserting demo records. Run it only against a fresh demo database; it is not a safe production migration tool.
+The seed command uses the same `DATABASE_PATH` as the server, creates the schema and refuses to overwrite existing users or activity. To use a separate demo on Windows, set `$env:DATABASE_PATH = "demo.db"` before both commands. The seeded accounts are fixtures for local testing.
+
+Run `python -m unittest -v test_portal` to check the public pages, assets and database initialization.
 
 ## Run locally
 

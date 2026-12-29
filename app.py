@@ -477,7 +477,7 @@ def register(role: str) -> Union[str, Any]:
     Returns:
         Rendered template or redirect response.
     """
-    if role not in ['user', 'admin']:
+    if role != 'user':
         return redirect(url_for('index'))
         
     if request.method == 'POST':
@@ -1714,5 +1714,4 @@ def logout() -> Any:
     return redirect(url_for('login'))
 
 if __name__ == '__main__':
-    init_db()
     app.run(debug=os.environ.get("FLASK_DEBUG") == "1", host="127.0.0.1", port=int(os.environ.get("PORT", "5000")))

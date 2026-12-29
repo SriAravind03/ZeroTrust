@@ -7,7 +7,7 @@ from werkzeug.security import generate_password_hash
 import pyotp
 from contextlib import closing
 
-DB_NAME = "database.db"
+from app import get_db
 
 # Copy of GEO_DB keys from app.py to match indices
 GEO_KEYS = ["USA", "Germany", "China", "Russia", "Brazil", "India", "UK", "Unknown"]
@@ -33,20 +33,17 @@ def get_ip_for_country(target_country):
 
 def seed() -> None:
     print("Connecting to database...")
-    with closing(sqlite3.connect(DB_NAME)) as conn:
+    with closing(get_db()) as conn:
         conn.row_factory = sqlite3.Row
         c = conn.cursor()
 
-        # 1. Clear Data
-        print("Clearing old data...")
-        c.execute("DELETE FROM users")
-        c.execute("DELETE FROM sessions")
-        c.execute("DELETE FROM devices")
-        c.execute("DELETE FROM risk_logs")
-        c.execute("DELETE FROM iot_devices")
-        c.execute("DELETE FROM sqlite_sequence") # Reset IDs
+        # Refuse to mix demonstration records with an existing workspace.
+        c.execute("BEGIN IMMEDIATE")
+        for table in ("users", "sessions", "devices", "risk_logs", "iot_devices"):
+            if c.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone():
+                raise SystemExit("Database already has records. Choose a fresh DATABASE_PATH.")
 
-        # 2. Create Users
+        # Create users and events in one transaction.
         print("Creating users...")
         users = [
             ('admin', 'admin@secure.local', 'AdminPass123!', 'admin', 'active'),
@@ -66,7 +63,6 @@ def seed() -> None:
                       (u[0], u[1], pw_hash, u[3], secret, u[4], 100.0))
             user_ids[u[0]] = c.lastrowid
 
-        conn.commit()
 
         # 3. Generate History (Last 24 Hours)
         print("Generating risk history...")
